@@ -103,6 +103,7 @@ abusive issues may be closed or removed. Commits follow [Conventional Commits](h
 |---|---|---|
 | 🖥️ | [**Pulsar Desktop**](https://github.com/PulsarDesk/pulsar-desktop) | Pulsar for Windows, macOS and Linux |
 | 📱 | [**Pulsar Mobile**](https://github.com/PulsarDesk/pulsar-mobile) | Pulsar for Android phones, tablets and TVs |
+| 🎮 | [**Pulsar for PS5**](https://github.com/PulsarDesk/pulsar-embedded) | Pulsar on a jailbroken PS5, as a client and a host (TVs planned) |
 | 🛰️ | [**Pulsar Relay**](https://github.com/PulsarDesk/relay) | Run your own Pulsar server |
 | 🎨 | [**Pulsar Design**](https://github.com/PulsarDesk/design) | Colors, fonts and designs (the site copies them from here) |
 
