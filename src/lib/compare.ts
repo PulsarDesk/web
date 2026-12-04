@@ -34,7 +34,13 @@ export type RowKey =
 	| 'av1'
 	| 'controllers'
 	| 'platforms'
-	| 'telemetry';
+	| 'telemetry'
+	| 'noPorts'
+	| 'purpose'
+	| 'lossRecovery'
+	| 'dualsense'
+	| 'upscaling'
+	| 'console';
 
 export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Record<App, Cell> }[] = [
 	{
@@ -94,7 +100,7 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 			},
 			anydesk: { text: 'Paid on-premises edition', src: 'https://support.anydesk.com/docs/on-premises' },
 			rustdesk: { text: 'Yes · free server', src: 'https://rustdesk.com/docs/en/' },
-			moonlight: { text: 'No relay; port forwarding, IPv6 or a VPN', src: 'https://moonlight-stream.org/' }
+			moonlight: { text: 'Port forwarding, IPv6 or a VPN', src: 'https://moonlight-stream.org/' }
 		}
 	},
 	{
@@ -215,11 +221,104 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 			rustdesk: { text: 'Processes app and session stats', src: 'https://rustdesk.com/privacy.html' },
 			moonlight: { text: 'Not stated', src: 'https://moonlight-stream.org/' }
 		}
+	},
+	{
+		key: 'noPorts',
+		label: 'cmp.r.noPorts',
+		us: 'cmp.us.noPorts',
+		cells: {
+			parsec: { text: 'Peer-to-peer on all plans; relay only on Enterprise', src: 'https://parsec.app/pricing' },
+			teamviewer: { text: 'Yes; method not stated', src: 'https://www.teamviewer.com/en/products/remote/' },
+			anydesk: { text: 'Not stated', src: 'https://anydesk.com/en/features' },
+			rustdesk: { text: 'Yes · hole punching, then relay', src: 'https://github.com/rustdesk/rustdesk' },
+			moonlight: { text: 'No · port forwarding, IPv6 or a VPN', src: 'https://moonlight-stream.org/' }
+		}
+	},
+	{
+		key: 'purpose',
+		label: 'cmp.r.purpose',
+		us: 'cmp.us.purpose',
+		cells: {
+			parsec: { text: 'Both', src: 'https://parsec.app/features' },
+			teamviewer: { text: 'Remote support', src: 'https://www.teamviewer.com/en/products/remote/' },
+			anydesk: { text: 'Remote desktop', src: 'https://anydesk.com/en/features' },
+			rustdesk: { text: 'Remote desktop', src: 'https://github.com/rustdesk/rustdesk' },
+			moonlight: { text: 'Game streaming', src: 'https://moonlight-stream.org/' }
+		}
+	},
+	{
+		key: 'lossRecovery',
+		label: 'cmp.r.lossRecovery',
+		us: 'cmp.us.lossRecovery',
+		cells: {
+			parsec: { text: 'Not stated', src: 'https://parsec.app/features' },
+			teamviewer: { text: 'Not stated', src: 'https://www.teamviewer.com/en/products/remote/' },
+			anydesk: { text: 'Not stated', src: 'https://anydesk.com/en/features' },
+			rustdesk: { text: 'Not stated', src: 'https://github.com/rustdesk/rustdesk' },
+			moonlight: { text: 'Not stated', src: 'https://github.com/moonlight-stream/moonlight-docs/wiki/Frequently-Asked-Questions' }
+		}
+	},
+	{
+		key: 'dualsense',
+		label: 'cmp.r.dualsense',
+		us: 'cmp.us.dualsense',
+		cells: {
+			parsec: { text: 'Gamepads; DualSense features not stated', src: 'https://parsec.app/pricing' },
+			teamviewer: { text: 'Not stated', src: 'https://www.teamviewer.com/en/products/remote/' },
+			anydesk: { text: 'Not stated', src: 'https://anydesk.com/en/features' },
+			rustdesk: { text: 'Not stated', src: 'https://github.com/rustdesk/rustdesk' },
+			moonlight: { text: 'DualSense emulation with Sunshine; Windows needs a separately licensed driver', src: 'https://github.com/LizardByte/Sunshine' }
+		}
+	},
+	{
+		key: 'upscaling',
+		label: 'cmp.r.upscaling',
+		us: 'cmp.us.upscaling',
+		cells: {
+			parsec: { text: 'Not stated', src: 'https://parsec.app/features' },
+			teamviewer: { text: 'Not stated', src: 'https://www.teamviewer.com/en/products/remote/' },
+			anydesk: { text: 'Not stated', src: 'https://anydesk.com/en/features' },
+			rustdesk: { text: 'Not stated', src: 'https://github.com/rustdesk/rustdesk' },
+			moonlight: { text: 'Not stated', src: 'https://moonlight-stream.org/' }
+		}
+	},
+	{
+		key: 'console',
+		label: 'cmp.r.console',
+		us: 'cmp.us.console',
+		cells: {
+			parsec: { text: 'Not stated', src: 'https://parsec.app/features' },
+			teamviewer: { text: 'No', src: 'https://www.teamviewer.com/en/products/remote/' },
+			anydesk: { text: 'Not stated', src: 'https://anydesk.com/en/features' },
+			rustdesk: { text: 'Not stated', src: 'https://github.com/rustdesk/rustdesk' },
+			moonlight: { text: 'Client on Xbox; homebrew ports', src: 'https://moonlight-stream.org/', better: true }
+		}
 	}
 ];
 
+const ORDER: RowKey[] = [
+	'personal',
+	'openSource',
+	'account',
+	'noPorts',
+	'selfHost',
+	'e2e',
+	'purpose',
+	'fps',
+	'lossRecovery',
+	'hdr',
+	'av1',
+	'upscaling',
+	'controllers',
+	'dualsense',
+	'platforms',
+	'console',
+	'telemetry'
+];
+ROWS.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
+
 /** Rows shown in the short table on the home page. */
-export const HOME_ROWS: RowKey[] = ['personal', 'openSource', 'account', 'selfHost', 'e2e', 'fps'];
+export const HOME_ROWS: RowKey[] = ['personal', 'openSource', 'noPorts', 'purpose', 'e2e', 'lossRecovery'];
 
 /** Footnote number for a cell (1-based, row-major), used to link to the sources list. */
 export function footnote(rowIndex: number, appIndex: number): number {
