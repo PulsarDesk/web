@@ -7,7 +7,7 @@
 	import { t } from '#lib/i18n/index.js';
 
 	const sources = [...new Set(ROWS.flatMap((r) => APPS.map((a) => r.cells[a].src)))];
-	const owner = (src: string): string => APPS.map((a) => APP_NAMES[a]).find((n) => src.toLowerCase().includes(n.toLowerCase())) ?? (src.includes('unity.com') ? 'Parsec (Unity)' : '');
+	const owner = (src: string): string => APPS.map((a) => APP_NAMES[a]).find((n) => src.toLowerCase().includes(n.toLowerCase())) ?? (src.includes('unity.com') ? 'Parsec (Unity)' : src.includes('lizardbyte') ? 'Sunshine (Moonlight host)' : '');
 </script>
 
 <Seo title={$t('meta.compare.title')} description={$t('meta.compare.desc')} path="/compare" />

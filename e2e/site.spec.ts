@@ -148,7 +148,7 @@ test.describe('compare', () => {
 		await page.goto('/compare');
 		const cells = page.locator('tbody td:not(.us)');
 		const n = await cells.count();
-		expect(n).toBe(44);
+		expect(n).toBe(55);
 		for (let i = 0; i < n; i++) await expect(cells.nth(i).locator('a.src')).toHaveAttribute('href', /^https:\/\//);
 	});
 });

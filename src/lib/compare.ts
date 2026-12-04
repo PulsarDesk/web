@@ -7,13 +7,14 @@ import type { MessageKey } from '#lib/i18n/index.js';
 
 export const AS_OF = '2026-12';
 
-export const APPS = ['parsec', 'teamviewer', 'anydesk', 'rustdesk'] as const;
+export const APPS = ['parsec', 'teamviewer', 'anydesk', 'rustdesk', 'moonlight'] as const;
 export type App = (typeof APPS)[number];
 export const APP_NAMES: Record<App, string> = {
 	parsec: 'Parsec',
 	teamviewer: 'TeamViewer',
 	anydesk: 'AnyDesk',
-	rustdesk: 'RustDesk'
+	rustdesk: 'RustDesk',
+	moonlight: 'Moonlight'
 };
 
 export interface Cell {
@@ -47,7 +48,8 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 				src: 'https://www.teamviewer.com/en-us/global/support/knowledge-base/teamviewer-classic/licensing/personal-use/commercial-use-suspected/'
 			},
 			anydesk: { text: 'Free for personal use; commercial use is paid', src: 'https://anydesk.com/en/commercial-use' },
-			rustdesk: { text: 'Free; paid Pro server', src: 'https://rustdesk.com/pricing/' }
+			rustdesk: { text: 'Free; paid Pro server', src: 'https://rustdesk.com/pricing/' },
+			moonlight: { text: 'Free; no paid tiers', src: 'https://moonlight-stream.org/' }
 		}
 	},
 	{
@@ -58,7 +60,8 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 			parsec: { text: 'No', src: 'https://parsec.app/pricing' },
 			teamviewer: { text: 'No', src: 'https://www.teamviewer.com/en/pricing/' },
 			anydesk: { text: 'No', src: 'https://anydesk.com/en/terms' },
-			rustdesk: { text: 'Yes · AGPLv3 (Pro server closed)', src: 'https://github.com/rustdesk/rustdesk' }
+			rustdesk: { text: 'Yes · AGPLv3 (Pro server closed)', src: 'https://github.com/rustdesk/rustdesk' },
+			moonlight: { text: 'Yes · GPLv3 (Sunshine host too)', src: 'https://github.com/moonlight-stream/moonlight-qt' }
 		}
 	},
 	{
@@ -75,7 +78,8 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 			rustdesk: {
 				text: 'On the public server, to connect out; not on your own server',
 				src: 'https://github.com/rustdesk/rustdesk/wiki/Login-required-for-public-server'
-			}
+			},
+			moonlight: { text: 'No (Sunshine host has a local login)', src: 'https://docs.lizardbyte.dev/projects/sunshine/latest/md_docs_2configuration.html' }
 		}
 	},
 	{
@@ -89,7 +93,8 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 				src: 'https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-tensor/what-is-teamviewer-tensor/'
 			},
 			anydesk: { text: 'Paid on-premises edition', src: 'https://support.anydesk.com/docs/on-premises' },
-			rustdesk: { text: 'Yes · free server', src: 'https://rustdesk.com/docs/en/' }
+			rustdesk: { text: 'Yes · free server', src: 'https://rustdesk.com/docs/en/' },
+			moonlight: { text: 'No relay; port forwarding, IPv6 or a VPN', src: 'https://moonlight-stream.org/' }
 		}
 	},
 	{
@@ -103,7 +108,8 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 				src: 'https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-remote/security/security-statement/'
 			},
 			anydesk: { text: 'TLS-encrypted; no end-to-end claim found', src: 'https://support.anydesk.com/docs/security-tips' },
-			rustdesk: { text: 'Yes, except direct-IP mode', src: 'https://rustdesk.com/docs/en/' }
+			rustdesk: { text: 'Yes, except direct-IP mode', src: 'https://rustdesk.com/docs/en/' },
+			moonlight: { text: 'Optional; off by default on LAN (Sunshine)', src: 'https://docs.lizardbyte.dev/projects/sunshine/latest/md_docs_2configuration.html' }
 		}
 	},
 	{
@@ -120,7 +126,8 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 			rustdesk: {
 				text: 'Up to 120 fps (setting)',
 				src: 'https://rustdesk.com/docs/en/self-host/client-configuration/advanced-settings/'
-			}
+			},
+			moonlight: { text: 'Up to 120 fps', src: 'https://moonlight-stream.org/' }
 		}
 	},
 	{
@@ -137,7 +144,8 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 				src: 'https://www.teamviewer.com/en-us/global/support/knowledge-base/teamviewer-remote/remote-control/remote-session-toolbar/'
 			},
 			anydesk: { text: 'Not stated', src: 'https://anydesk.com/en/features' },
-			rustdesk: { text: 'Not stated', src: 'https://rustdesk.com/docs/en/' }
+			rustdesk: { text: 'Not stated', src: 'https://rustdesk.com/docs/en/' },
+			moonlight: { text: 'Yes (4K HDR)', src: 'https://moonlight-stream.org/' }
 		}
 	},
 	{
@@ -154,7 +162,8 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 				src: 'https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-remote/security/security-statement/'
 			},
 			anydesk: { text: 'Not stated (own codec)', src: 'https://anydesk.com/en/performance' },
-			rustdesk: { text: 'Yes (software)', src: 'https://rustdesk.com/docs/en/' }
+			rustdesk: { text: 'Yes (software)', src: 'https://rustdesk.com/docs/en/' },
+			moonlight: { text: 'Yes (with Sunshine)', src: 'https://github.com/moonlight-stream/moonlight-qt' }
 		}
 	},
 	{
@@ -168,7 +177,8 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 				src: 'https://www.teamviewer.com/en-us/global/support/knowledge-base/teamviewer-remote/remote-control/remote-session-toolbar/'
 			},
 			anydesk: { text: 'Not stated', src: 'https://anydesk.com/en/features' },
-			rustdesk: { text: 'Not stated', src: 'https://rustdesk.com/docs/en/' }
+			rustdesk: { text: 'Not stated', src: 'https://rustdesk.com/docs/en/' },
+			moonlight: { text: 'Up to 16, force feedback, motion', src: 'https://github.com/moonlight-stream/moonlight-qt' }
 		}
 	},
 	{
@@ -187,7 +197,8 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 				src: 'https://support.anydesk.com/docs/supported-operating-systems',
 				better: true
 			},
-			rustdesk: { text: 'Windows, macOS, Linux, Android, iOS, web', src: 'https://rustdesk.com/docs/en/', better: true }
+			rustdesk: { text: 'Windows, macOS, Linux, Android, iOS, web', src: 'https://rustdesk.com/docs/en/', better: true },
+			moonlight: { text: 'Client: Windows, macOS, Linux, Android, iOS, Apple TV and more. Host (Sunshine): Windows, macOS, Linux', src: 'https://moonlight-stream.org/', better: true }
 		}
 	},
 	{
@@ -201,7 +212,8 @@ export const ROWS: { key: RowKey; label: MessageKey; us: MessageKey; cells: Reco
 				src: 'https://www.teamviewer.com/en/legal/privacy-and-cookies/'
 			},
 			anydesk: { text: 'Usage data with opt-in', src: 'https://anydesk.com/en/privacy' },
-			rustdesk: { text: 'Processes app and session stats', src: 'https://rustdesk.com/privacy.html' }
+			rustdesk: { text: 'Processes app and session stats', src: 'https://rustdesk.com/privacy.html' },
+			moonlight: { text: 'Not stated', src: 'https://moonlight-stream.org/' }
 		}
 	}
 ];
