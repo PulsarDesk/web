@@ -1,8 +1,16 @@
 /* Server-safe language negotiation (no browser imports — used by hooks.server). */
 
-import type { Lang } from './translations';
+export type Lang = 'en' | 'tr' | 'kk' | 'ru';
 
-export const SUPPORTED: readonly Lang[] = ['tr', 'en', 'kk', 'ru'];
+export const SUPPORTED: readonly Lang[] = ['en', 'tr', 'kk', 'ru'];
+
+/** Language menu entries, in each language's own name. */
+export const LANGS: { code: Lang; name: string }[] = [
+	{ code: 'en', name: 'English' },
+	{ code: 'tr', name: 'Türkçe' },
+	{ code: 'kk', name: 'Қазақша' },
+	{ code: 'ru', name: 'Русский' }
+];
 
 export function isLang(v: unknown): v is Lang {
 	return (SUPPORTED as readonly string[]).includes(v as string);

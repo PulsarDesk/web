@@ -5,6 +5,7 @@ import { svelteTesting } from '@testing-library/svelte/vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+	server: { watch: { ignored: ['**/build/**', '**/dist/**', '**/src-tauri/**', '**/target/**'] } },
 	plugins: [
 		sveltekit({ preprocess: vitePreprocess(), adapter: adapter() }),
 		svelteTesting()

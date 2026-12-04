@@ -1,77 +1,63 @@
 import { get } from 'svelte/store';
 import { afterEach, describe, expect, it } from 'vitest';
-import { DICTS, DL_BTN, DL_TITLE, DOC_TITLE, DS_LMAP, LANGS, lang, setLang, t } from '#lib/i18n/index.js';
-import type { Lang } from '#lib/i18n/index.js';
+import { LANGS, lang, pickLang, setLang, t, translate, type Lang, type MessageKey } from '#lib/i18n/index.js';
+import { DICTS } from './dicts';
 
-const ALL_LANGS: Lang[] = ['tr', 'en', 'kk', 'ru'];
+const ALL: Lang[] = ['en', 'tr', 'kk', 'ru'];
 
-afterEach(() => {
-	// The lang store is a module singleton — reset so tests stay independent.
-	lang.set('tr');
-});
+afterEach(() => lang.set('en'));
 
-describe('translation dictionaries', () => {
-	it('DICTS and LANGS cover exactly the four supported languages', () => {
-		expect(Object.keys(DICTS).sort()).toEqual([...ALL_LANGS].sort());
-		expect(LANGS.map((l) => l.code).sort()).toEqual([...ALL_LANGS].sort());
+describe('dictionaries', () => {
+	it('cover exactly the four languages', () => {
+		expect(Object.keys(DICTS).sort()).toEqual([...ALL].sort());
+		expect(LANGS.map((l) => l.code).sort()).toEqual([...ALL].sort());
 	});
 
-	it.each(Object.keys(DICTS) as Lang[])('%s has the exact same key set as TR', (code) => {
-		expect(Object.keys(DICTS[code]).sort()).toEqual(Object.keys(DICTS.tr).sort());
+	it.each(ALL)('%s only uses keys that exist in English', (code) => {
+		const en = new Set(Object.keys(DICTS.en));
+		for (const k of Object.keys(DICTS[code])) expect(en.has(k), `${code}:${k}`).toBe(true);
 	});
 
-	it.each(Object.keys(DICTS) as Lang[])('%s has no empty values', (code) => {
-		for (const [key, value] of Object.entries(DICTS[code])) {
-			expect(value, `${code}:${key}`).toBeTruthy();
+	it.each(ALL)('%s has no empty values', (code) => {
+		for (const [k, v] of Object.entries(DICTS[code])) expect(v, `${code}:${k}`).toBeTruthy();
+	});
+
+	it.each(['tr', 'kk', 'ru'] as Lang[])('%s translates almost every key', (code) => {
+		const total = Object.keys(DICTS.en).length;
+		expect(Object.keys(DICTS[code]).length / total).toBeGreaterThan(0.85);
+	});
+
+	it.each(ALL)('%s keeps every {placeholder} of the English string', (code) => {
+		for (const [k, v] of Object.entries(DICTS[code])) {
+			const need = (DICTS.en[k as MessageKey] ?? '').match(/\{[a-z]+\}/g) ?? [];
+			for (const p of need) expect(v, `${code}:${k}`).toContain(p);
 		}
 	});
 });
 
-describe('t translator store', () => {
-	it('translates keys in the active language', () => {
-		lang.set('en');
-		expect(get(t)('hero.title')).toBe('Play, connect, control.');
-		lang.set('tr');
-		expect(get(t)('hero.title')).toBe('Oyna, bağlan, yönet.');
+describe('translate', () => {
+	it('falls back to English for a missing key', () => {
+		expect(translate('kk', 'plat.windows')).toBe('Windows');
 	});
 
-	it('falls back to TR when a key is missing in the active language', () => {
-		const KEY = '__test.tr-only__';
-		DICTS.tr[KEY] = 'sadece Türkçe';
-		try {
-			lang.set('en');
-			expect(get(t)(KEY)).toBe('sadece Türkçe');
-		} finally {
-			delete DICTS.tr[KEY];
-		}
+	it('fills placeholders', () => {
+		expect(translate('en', 'dl.for', { os: 'Linux' })).toBe('Pulsar for Linux');
+		expect(translate('tr', 'dl.for', { os: 'Linux' })).toBe('Linux için Pulsar');
 	});
 
-	it('returns the key itself when it is unknown everywhere', () => {
-		lang.set('en');
-		expect(get(t)('no.such.key')).toBe('no.such.key');
-	});
-
-	it('setLang drives the lang store (and therefore t)', () => {
-		setLang('kk');
-		expect(get(lang)).toBe('kk');
-		expect(get(t)('nav.download')).toBe('Жүктеп алу');
+	it('follows the lang store', () => {
+		setLang('tr');
+		expect(get(t)('nav.download')).toBe('İndir');
+		setLang('ru');
+		expect(get(t)('nav.download')).not.toBe('Download');
 	});
 });
 
-describe('per-language constants', () => {
-	it.each(ALL_LANGS)('DOC_TITLE / DL_TITLE / DS_LMAP / DL_BTN cover %s', (code) => {
-		expect(DOC_TITLE[code]).toBeTruthy();
-		expect(DL_TITLE[code]).toBeTruthy();
-		expect(DS_LMAP[code].title).toBeTruthy();
-		expect(DS_LMAP[code].gameName).toBeTruthy();
-		expect(DS_LMAP[code].remoteName).toBeTruthy();
-		expect(typeof DL_BTN[code]).toBe('function');
-	});
-
-	it('DL_BTN builds the per-OS download label', () => {
-		expect(DL_BTN.tr('macOS')).toBe('macOS için indir');
-		expect(DL_BTN.en('macOS')).toBe('Download for macOS');
-		expect(DL_BTN.kk('macOS')).toBe('macOS үшін жүктеп алу');
-		expect(DL_BTN.ru('macOS')).toBe('Скачать для macOS');
+describe('pickLang', () => {
+	it('prefers the cookie, then Accept-Language, then English', () => {
+		expect(pickLang('kk', 'tr-TR,tr;q=0.9')).toBe('kk');
+		expect(pickLang(undefined, 'ru-RU,ru;q=0.9,en;q=0.8')).toBe('ru');
+		expect(pickLang(undefined, 'de-DE,fr;q=0.9')).toBe('en');
+		expect(pickLang('xx', null)).toBe('en');
 	});
 });

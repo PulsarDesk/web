@@ -1,281 +1,402 @@
 <script lang="ts">
-	import { reveal } from '#lib/actions/reveal.js';
-	import { lang, t, DOC_TITLE, DS_LMAP } from '#lib/i18n/index.js';
-	import AppShell from '#lib/ds/AppShell.svelte';
-	import HomeScreen from '#lib/ds/HomeScreen.svelte';
-	import SessionScreen from '#lib/ds/SessionScreen.svelte';
 	import Seo from '#lib/site/Seo.svelte';
+	import Mark from '#lib/site/Mark.svelte';
+	import Ico from '#lib/site/Ico.svelte';
+	import CompareTable from '#lib/site/CompareTable.svelte';
+	import { GH_ORG } from '#lib/site/links.js';
+	import { t } from '#lib/i18n/index.js';
+	import { OS_NAMES, primaryFor } from '#lib/downloads.js';
+	import { HOME_ROWS } from '#lib/compare.js';
+	import type { PageData } from './$types';
 
-	const L = $derived(DS_LMAP[$lang]);
+	let { data }: { data: PageData } = $props();
+
+	const dl = $derived(primaryFor(data.os, data.latest, data.apiBase));
+	const osName = $derived(OS_NAMES[data.os]);
+	const heroHref = $derived(dl ? dl.primary.href : '/download');
+
+	const PLAT: [string, string, string][] = [
+		['plat.windows', 'plat.win.b', 'plat.win.s'],
+		['plat.macos', 'plat.mac.b', 'plat.mac.s'],
+		['plat.linux', 'plat.linux.b', 'plat.linux.s'],
+		['plat.opi5', 'plat.opi5.b', 'plat.opi5.s'],
+		['plat.android', 'plat.android.b', 'plat.android.s'],
+		['plat.ps5', 'plat.ps5.b', 'plat.ps5.s']
+	];
+	const SPEC = [
+		['game.k.res', 'game.v.res', 'game.d.res', ''],
+		['game.k.fps', 'game.v.fps', 'game.d.fps', ''],
+		['game.k.codec', 'game.v.codec', 'game.d.codec', ''],
+		['game.k.hdr', 'game.v.hdr', 'game.d.hdr', ''],
+		['game.k.up', 'game.v.up', 'game.d.up', 'wide'],
+		['game.k.audio', 'game.v.audio', 'game.d.audio', 'wide']
+	] as const;
+	const FAQ = [
+		['faq.free.q', 'faq.free.a', true],
+		['faq.account.q', 'faq.account.a', true],
+		['faq.see.q', 'faq.see.a', false],
+		['faq.done.q', 'faq.done.a', false]
+	] as const;
 </script>
 
-<Seo title={DOC_TITLE[$lang]} description={$t('hero.sub')} path="/" />
+<Seo title={$t('meta.home.title')} description={$t('meta.home.desc')} />
 
-<!-- svelte-ignore a11y_consider_explicit_label -->
-<a id="top"></a>
-
-<!-- ================= HERO ================= -->
-<section class="hero">
+<section class="hero" id="top">
+	<svg class="rings" viewBox="0 0 1200 1200" fill="none" aria-hidden="true"
+		><circle cx="600" cy="600" r="590" style="stroke:var(--accent)" stroke-width="1" opacity=".08" /><circle
+			cx="600"
+			cy="600"
+			r="470"
+			style="stroke:var(--accent)"
+			stroke-width="1"
+			opacity=".12"
+		/><circle cx="600" cy="600" r="350" style="stroke:var(--accent)" stroke-width="1.2" opacity=".16" /><circle
+			cx="600"
+			cy="600"
+			r="230"
+			style="stroke:var(--cyan)"
+			stroke-width="1.2"
+			opacity=".22"
+		/></svg
+	>
 	<div class="wrap">
-		<span class="pill">{@html $t('hero.pill')}</span>
-		<h1 class="hero-title">{@html $t('hero.title')}</h1>
-		<p class="sub">{@html $t('hero.sub')}</p>
-		<div class="hero-cta">
-			<a class="btn btn-primary btn-lg" href="/download">
-				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l4-4m-4 4l-4-4M4 19h16"/></svg>
-				<span>{@html $t('hero.dl')}</span>
-			</a>
+		<div style="display:flex;flex-direction:column;gap:28px;position:relative">
+			<span class="eyebrow">{$t('home.eyebrow')}</span>
+			<h1>{$t('home.title1')} <em>{$t('home.title2')}</em></h1>
+			<p class="lede">{$t('home.lede')}</p>
+			<div class="cta-row">
+				<a class="btn btn-p btn-lg" href={heroHref} data-testid="hero-dl"
+					><Ico name="download" width={2} />{dl ? $t('home.dlFor', { os: osName }) : $t('home.dlFree')}</a
+				>
+				<a class="btn btn-g btn-lg" href={GH_ORG}>{$t('home.source')}</a>
+			</div>
+			<div class="facts">
+				<span class="chip">Windows</span><span class="chip">macOS</span><span class="chip">Linux</span><span class="chip"
+					>Android</span
+				><span class="chip">PS5</span>
+				<span class="chip warn"><span class="dot"></span>{$t('home.alphaChip')}</span>
+			</div>
 		</div>
-		<div class="osline">macOS · Windows · Linux · Android · iOS ({$t('dl.soon').toLowerCase()})</div>
 
-		<!-- product shot -->
-		<div class="shot-stage">
-			<div class="shot-wrap">
-				<div class="chip-float cf1">{@html $t('hero.chip1')}</div>
-				<div class="chip-float cf2">{@html $t('hero.chip2')}</div>
-				<div class="ds-shot" aria-label="Pulsar uygulaması — Bağlan ekranı">
-					<AppShell title={L.title} active="home" selfId="482 913 056">
-						<HomeScreen selfId="482 913 056" />
-					</AppShell>
+		<div style="position:relative;padding-bottom:40px">
+			<div class="win" role="img" aria-label={$t('home.mockAria')}>
+				<div class="win-bar"><i></i><i></i><i></i><span>{$t('mock.title')}</span></div>
+				<div class="app">
+					<div class="side">
+						<div class="brand" style="font-size:15px;padding:4px 8px 14px"><Mark size={22} />Pulsar</div>
+						<b class="on"><Ico name="link" size={16} />{$t('mock.connect')}</b>
+						<b><Ico name="monitor" size={16} />{$t('mock.devices')}</b>
+						<b><Ico name="pad" size={16} />{$t('mock.gaming')}</b>
+						<b><Ico name="gear" size={16} />{$t('mock.settings')}</b>
+						<div class="sid">
+							<div class="cap" style="margin-bottom:6px">{$t('mock.yourId')}</div>
+							<div class="mono" style="font-size:13.5px;font-weight:500">482 917 305</div>
+						</div>
+					</div>
+					<div class="main">
+						<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+							<div>
+								<div style="font:600 24px/1 var(--f-d);letter-spacing:-.02em">{$t('mock.connect')}</div>
+								<div style="font-size:12.5px;color:var(--text-muted);margin-top:6px">{$t('mock.sub')}</div>
+							</div>
+							<div class="seg"><span class="on">{$t('mock.remote')}</span><span>{$t('mock.game')}</span></div>
+						</div>
+						<div class="cards">
+							<div class="card">
+								<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+									<span class="cap">{$t('mock.allow')}</span><span class="chip ok" style="font-size:11px;padding:4px 8px"
+										><span class="dot"></span>{$t('mock.ready')}</span
+									>
+								</div>
+								<div class="lbl">{$t('mock.deviceId')}</div>
+								<div class="mono" style="font-size:22px;font-weight:500;letter-spacing:.04em">482 917 305</div>
+								<div style="height:1px;background:var(--border);margin:14px 0"></div>
+								<div class="lbl">{$t('mock.otp')}</div>
+								<div class="mono" style="font-size:18px;font-weight:500;letter-spacing:.12em">7yf2-qk</div>
+							</div>
+							<div class="card" style="display:flex;flex-direction:column">
+								<span class="cap" style="margin-bottom:14px">{$t('mock.connectTo')}</span>
+								<div class="lbl">{$t('mock.deviceId')}</div>
+								<div class="field">000 000 000</div>
+								<span class="btn btn-p" style="margin-top:10px;min-height:38px;font-size:13.5px">{$t('mock.connect')}</span>
+								<div class="lbl" style="margin-top:14px">{$t('mock.recent')}</div>
+								<div style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+									<span
+										style="width:24px;height:24px;border-radius:7px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:10px"
+										>GR</span
+									>{$t('mock.rig')}<span class="mono" style="margin-left:auto;color:var(--text-faint);font-size:11px">731 204 958</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="stream" role="img" aria-label={$t('home.streamAria')}>
+				<div class="screen">
+					<div class="toolbar">
+						<span><Ico name="monitor" size={15} /></span>
+						<span><Ico name="pad" size={15} /></span>
+						<span><Ico name="chat" size={15} /></span>
+						<span><Ico name="folder" size={15} /></span>
+						<span class="red"><Ico name="close" size={15} width={2} /></span>
+					</div>
+					<span class="mono" style="position:absolute;left:12px;bottom:10px;font-size:11px;color:oklch(0.9 0.02 230)"
+						>{$t('mock.streamLabel')}</span
+					>
 				</div>
 			</div>
 		</div>
 	</div>
 </section>
 
-<!-- ================= STRIP ================= -->
-<div class="strip">
-	<div class="wrap">
-		<div class="cell"><div class="v">&lt;<em>8</em> ms</div><div class="k">{@html $t('strip.k1')}</div></div>
-		<div class="cell"><div class="v">4K · <em>120</em> fps</div><div class="k">{@html $t('strip.k2')}</div></div>
-		<div class="cell"><div class="v">{@html $t('strip.v3')}</div><div class="k">macOS · Windows · Linux · Android</div></div>
-		<div class="cell"><div class="v">{@html $t('strip.v4')}</div><div class="k">GPLv3 · self-host</div></div>
+<div class="plat" role="list" aria-label={$t('home.platformsAria')}>
+	{#each PLAT as [n, b, s] (n)}
+		<div role="listitem"><span class="eyebrow">{$t(n as never)}</span><b>{$t(b as never)}</b><small>{$t(s as never)}</small></div>
+	{/each}
+	<div role="listitem" style="background:var(--bg-tint)">
+		<span class="eyebrow">iOS</span><b style="color:var(--text-muted)">{$t('plat.ios.b')}</b><small>{$t('plat.ios.s')}</small>
 	</div>
 </div>
 
-<!-- ================= USE CASE: GAMING ================= -->
-<section class="s" id="gaming">
+<section class="sec" aria-labelledby="how-h">
 	<div class="wrap">
-		<div class="uc game">
-			<div class="txt reveal" use:reveal>
-				<span class="eyebrow">{@html $t('game.eyebrow')}</span>
-				<h3 class="s-title" style="font-size: clamp(24px, 3vw, 32px);">{@html $t('game.title')}</h3>
-				<p>{@html $t('game.p')}</p>
-				<ul class="ticks">
-					<li>{@html $t('game.t1')}</li>
-					<li>{@html $t('game.t2')}</li>
-					<li>{@html $t('game.t3')}</li>
-					<li>{@html $t('game.t4')}</li>
-				</ul>
-			</div>
-			<div class="vis vis-game reveal" use:reveal>
-				<div class="ds-session"><SessionScreen mode="game" conn="p2p" target={{ name: L.gameName, id: '640 117 992' }} /></div>
-			</div>
+		<div class="sec-h">
+			<div style="display:flex;flex-direction:column;gap:16px"><span class="idx">{$t('how.idx')}</span><h2 id="how-h">{$t('how.title')}</h2></div>
+			<p>{$t('how.p')}</p>
 		</div>
-
-		<!-- USE CASE: REMOTE -->
-		<div class="uc remote" id="remote">
-			<div class="vis vis-remote reveal" use:reveal>
-				<div class="ds-session"><SessionScreen mode="remote" conn="p2p" target={{ name: L.remoteName, id: '719 204 663' }} /></div>
+		<div class="steps">
+			<div><span class="stepn">1</span><h3 style="font-size:22px">{$t('how.s1')}</h3><p style="color:var(--text-muted)">{$t('how.s1p')}</p></div>
+			<div>
+				<span class="stepn">2</span><h3 style="font-size:22px">{$t('how.s2')}</h3>
+				<div style="display:flex;gap:8px;flex-wrap:wrap">
+					<span class="chip mono" style="font-size:14px">482 917 305</span><span class="chip mono" style="font-size:14px">7yf2-qk</span>
+				</div>
 			</div>
-			<div class="txt reveal" use:reveal>
-				<span class="eyebrow">{@html $t('remote.eyebrow')}</span>
-				<h3 class="s-title" style="font-size: clamp(24px, 3vw, 32px);">{@html $t('remote.title')}</h3>
-				<p>{@html $t('remote.p')}</p>
-				<ul class="ticks">
-					<li>{@html $t('remote.t1')}</li>
-					<li>{@html $t('remote.t2')}</li>
-					<li>{@html $t('remote.t3')}</li>
-					<li>{@html $t('remote.t4')}</li>
-				</ul>
-			</div>
+			<div><span class="stepn">3</span><h3 style="font-size:22px">{$t('how.s3')}</h3><p style="color:var(--text-muted)">{$t('how.s3p')}</p></div>
 		</div>
 	</div>
 </section>
 
-<!-- ================= FEATURES ================= -->
-<section class="s features" id="features">
+<section class="band" id="features" aria-labelledby="g-h">
 	<div class="wrap">
-		<div class="head reveal" use:reveal>
-			<span class="eyebrow">{@html $t('feat.eyebrow')}</span>
-			<h2 class="s-title">{@html $t('feat.title')}</h2>
+		<div class="sec-h">
+			<div style="display:flex;flex-direction:column;gap:16px">
+				<span class="idx">{$t('game.idx')}</span><h2 id="g-h" style="font-size:48px">{$t('game.title')}</h2>
+			</div>
+			<p>{$t('game.p')}</p>
 		</div>
-		<div class="fgrid">
-			<div class="f reveal" use:reveal><div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg></div><h4>{@html $t('feat.f1h')}</h4><p>{@html $t('feat.f1p')}</p></div>
-			<div class="f reveal" use:reveal><div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg></div><h4>{@html $t('feat.f2h')}</h4><p>{@html $t('feat.f2p')}</p></div>
-			<div class="f reveal" use:reveal><div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><h4>{@html $t('feat.f3h')}</h4><p>{@html $t('feat.f3p')}</p></div>
-			<div class="f reveal" use:reveal><div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16V6a2 2 0 012-2h12a2 2 0 012 2v10M2 20h20M9 8h6"/></svg></div><h4>{@html $t('feat.f4h')}</h4><p>{@html $t('feat.f4p')}</p></div>
-			<div class="f reveal" use:reveal><div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 001 1h4M5 3h9l5 5v11a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/><path d="M9 13l2 2 4-4"/></svg></div><h4>{@html $t('feat.f5h')}</h4><p>{@html $t('feat.f5p')}</p></div>
-			<div class="f reveal" use:reveal><div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div><h4>{@html $t('feat.f6h')}</h4><p>{@html $t('feat.f6p')}</p></div>
+		<div class="spec">
+			{#each SPEC as [k, v, d, cls] (k)}
+				<div class={cls}><span class="k">{$t(k)}</span><span class="v">{$t(v)}</span><span class="d">{$t(d)}</span></div>
+			{/each}
+		</div>
+		<div class="pad">
+			<div style="display:flex;flex-direction:column;gap:14px">
+				<span class="idx">{$t('game.pad.idx')}</span>
+				<h3>{$t('game.pad.title')}</h3>
+				<p style="color:var(--band-muted)">{$t('game.pad.p')}</p>
+			</div>
+			<div style="display:flex;flex-direction:column;gap:20px">
+				<div class="pills"><span class="c">Xbox 360</span><span class="c">DualShock 4</span><span class="c">DualSense</span></div>
+				<div class="pills">
+					<span>{$t('game.pad.trig')}</span><span>{$t('game.pad.hapt')}</span><span>{$t('game.pad.light')}</span><span
+						>{$t('game.pad.spk')}</span
+					><span>{$t('game.pad.gyro')}</span><span>{$t('game.pad.touch')}</span>
+				</div>
+				<div style="height:1px;background:var(--band-line)"></div>
+				<div class="note">
+					<Ico name="info" style="flex:none;margin-top:2px" /><span
+						><b style="color:var(--band-text)">{$t('game.coop')}</b> {$t('game.coopP')}</span
+					>
+				</div>
+				<div class="note"><Ico name="warn" style="flex:none;margin-top:2px" /><span>{$t('game.macNote')}</span></div>
+			</div>
 		</div>
 	</div>
 </section>
 
-<!-- ================= HOW ================= -->
-<section class="s" id="how">
+<section class="sec" aria-labelledby="rd-h">
 	<div class="wrap">
-		<div class="reveal" use:reveal style="text-align:center; display:flex; flex-direction:column; align-items:center;">
-			<span class="eyebrow">{@html $t('how.eyebrow')}</span>
-			<h2 class="s-title">{@html $t('how.title')}</h2>
+		<div class="sec-h">
+			<div style="display:flex;flex-direction:column;gap:16px"><span class="idx">{$t('rd.idx')}</span><h2 id="rd-h">{$t('rd.title')}</h2></div>
+			<p>{$t('rd.p')}</p>
 		</div>
-		<div class="how">
-			<div class="hstep reveal" use:reveal><div class="n">1</div><h4>{@html $t('how.s1h')}</h4><p>{@html $t('how.s1p')}</p></div>
-			<div class="hstep reveal" use:reveal><div class="n">2</div><h4>{@html $t('how.s2h')}</h4><p>{@html $t('how.s2p')}</p></div>
-			<div class="hstep reveal" use:reveal><div class="n">3</div><h4>{@html $t('how.s3h')}</h4><p>{@html $t('how.s3p')}</p></div>
+		<div class="bento">
+			<div class="tile s4 wide2">
+				<span class="ico"><Ico name="tabs" size={20} /></span>
+				<h3>{$t('rd.tabs')}</h3>
+				<p>{$t('rd.tabsP')}</p>
+				<div class="tabs" aria-hidden="true">
+					<span class="on">{$t('rd.tab1')}</span><span>{$t('rd.tab2')}</span><span class="lift">{$t('rd.tab3')}</span>
+				</div>
+			</div>
+			<div class="tile s2"><span class="ico"><Ico name="split" size={20} /></span><h3>{$t('rd.split')}</h3><p>{$t('rd.splitP')}</p></div>
+			<div class="tile s2">
+				<span class="ico"><Ico name="mons" size={20} /></span>
+				<h3>{$t('rd.mon')}</h3>
+				<p>{$t('rd.monP')}</p>
+				<div class="mons" aria-hidden="true">
+					<i style="width:70px;height:44px;border-color:var(--accent)"></i><i style="width:52px;height:36px"></i><i
+						style="width:30px;height:46px"
+					></i>
+				</div>
+			</div>
+			<div class="tile s2"><span class="ico"><Ico name="folder" size={20} /></span><h3>{$t('rd.files')}</h3><p>{$t('rd.filesP')}</p></div>
+			<div class="tile s2"><span class="ico"><Ico name="mic" size={20} /></span><h3>{$t('rd.voice')}</h3><p>{$t('rd.voiceP')}</p></div>
+			<div class="tile s6" style="grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:16px;min-height:0">
+				<h3 style="flex:1 1 260px">{$t('rd.control')}</h3>
+				<div class="mini" style="margin-top:0">
+					<span class="chip"><Ico name="eye" size={14} />{$t('rd.watch')}</span>
+					<span class="chip"><Ico name="hand" size={14} />{$t('rd.takeBack')}</span>
+					<span class="chip"><Ico name="swap" size={14} />{$t('rd.switch')}</span>
+				</div>
+			</div>
 		</div>
 	</div>
 </section>
 
-<!-- ================= CTA ================= -->
-<section class="cta">
-	<div class="cta-inner reveal" use:reveal>
-		<div class="rings">
-			<span style="width: 380px; height: 380px;"></span>
-			<span style="width: 560px; height: 560px;"></span>
-			<span style="width: 760px; height: 760px;"></span>
-		</div>
-		<h2>{@html $t('cta.title')}</h2>
-		<p>{@html $t('cta.p')}</p>
-		<div class="cta-row">
-			<a class="btn btn-primary btn-lg" href="/download">{@html $t('cta.dl')}</a>
-			<a class="btn btn-ghost btn-lg" href="https://github.com/PulsarDesk">{@html $t('cta.star')}</a>
+<section class="sec" id="security" aria-labelledby="s-h" style="background:var(--bg-tint)">
+	<div class="wrap">
+		<div class="sec2">
+			<div style="display:flex;flex-direction:column;gap:28px">
+				<div style="display:flex;flex-direction:column;gap:16px">
+					<span class="idx">{$t('sec.idx')}</span>
+					<h2 id="s-h" style="font-size:48px">{$t('sec.title')}</h2>
+					<p style="font-size:18px;color:var(--text-muted)">{$t('sec.p')}</p>
+				</div>
+				<div class="checks">
+					<div><span class="ck"><Ico name="lock" size={20} width={2} /></span><div><b>{$t('sec.pake')}</b><p>{$t('sec.pakeP')}</p></div></div>
+					<div><span class="ck"><Ico name="check" size={20} width={2} /></span><div><b>{$t('sec.yes')}</b><p>{$t('sec.yesP')}</p></div></div>
+					<div>
+						<span class="ck"><Ico name="shield" size={20} width={2} /></span><div><b>{$t('sec.trusted')}</b><p>{$t('sec.trustedP')}</p></div>
+					</div>
+				</div>
+				<a class="btn btn-g" href="/security" style="align-self:flex-start">{$t('nav.security')} →</a>
+			</div>
+			<div class="diag" role="img" aria-label={$t('sec.diagAria')}>
+				<div class="path">
+					<div class="dev"><span class="box"><Ico name="monitor" size={26} width={1.6} /></span><small>{$t('sec.you')}</small></div>
+					<div class="line"><span class="tag chip acc"><Ico name="lock" size={12} width={2.2} />{$t('sec.direct')}</span></div>
+					<div class="dev"><span class="box"><Ico name="monitor" size={26} width={1.6} /></span><small>{$t('sec.other')}</small></div>
+				</div>
+				<div style="display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center">
+					<span style="height:34px;border-left:2px dashed var(--border-strong);justify-self:center"></span>
+					<span></span>
+					<span style="height:34px;border-left:2px dashed var(--border-strong);justify-self:center"></span>
+				</div>
+				<div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-top:-22px">
+					<span class="line dash"></span>
+					<span class="relay"><span class="box"><Ico name="server" size={16} />{$t('sec.relay')}</span></span>
+					<span class="line dash"></span>
+				</div>
+				<p style="text-align:center;font-size:14px;color:var(--text-muted)">
+					<b style="color:var(--text)">{$t('sec.fallback')}</b>
+					{$t('sec.fallbackP')}
+				</p>
+			</div>
 		</div>
 	</div>
 </section>
 
-<style>
-	/* NOTE: no scoped `a { color: inherit }` here — the scope class would give
-	   it higher specificity than the global .btn-primary color (white text).
-	   app.css already carries the unscoped rule. */
-	.wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+<section class="sec" id="selfhost" aria-labelledby="n-h">
+	<div class="wrap">
+		<div class="sec-h">
+			<div style="display:flex;flex-direction:column;gap:16px"><span class="idx">{$t('net.idx')}</span><h2 id="n-h">{$t('net.title')}</h2></div>
+			<p>{$t('net.p')}</p>
+		</div>
+		<div class="net">
+			<div class="grid4" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+				<div class="tile"><h3 style="font-size:17px">{$t('net.routers')}</h3><p>{$t('net.routersP')}</p></div>
+				<div class="tile"><h3 style="font-size:17px">{$t('net.vpn')}</h3><p>{$t('net.vpnP')}</p></div>
+				<div class="tile"><h3 style="font-size:17px">{$t('net.lan')}</h3><p>{$t('net.lanP')}</p></div>
+				<div class="tile"><h3 style="font-size:17px">{$t('net.update')}</h3><p>{$t('net.updateP')}</p></div>
+			</div>
+			<div class="tile" style="gap:16px">
+				<span class="idx">{$t('net.sh.idx')}</span>
+				<h3 style="font-size:26px">{$t('net.sh.title')}</h3>
+				<p>{$t('net.sh.p')}</p>
+				<pre class="code" style="margin:0"><span class="c">{$t('net.sh.docker')}</span>
+<span class="p">$</span> docker run -d --name pulsar-relay \
+    --restart unless-stopped \
+    -p 21116:21116/udp ghcr.io/pulsardesk/relay
 
-	/* ============ HERO ============ */
-	.hero { position: relative; padding: 88px 0 0; text-align: center; }
-	.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-		background: radial-gradient(860px 420px at 50% -8%, var(--accent-soft) 0%, transparent 60%); }
-	.hero .wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
-	.pill { display: inline-flex; align-items: center; gap: 9px; font-family: var(--font-mono); font-size: 12.5px;
-		color: var(--accent-press); background: var(--accent-soft); border: 1px solid var(--accent-soft-2);
-		padding: 7px 14px; border-radius: var(--r-pill); margin-bottom: 28px; }
-	.pill :global(.dot) { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pbeat 2s ease-out infinite; }
-	@keyframes pbeat { 0% { box-shadow: 0 0 0 0 var(--accent-ring); } 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-	h1.hero-title { font-size: clamp(40px, 5.6vw, 64px); line-height: 1.08; letter-spacing: -0.035em; max-width: 17ch; }
-	.hero p.sub { font-size: 18.5px; line-height: 1.6; color: var(--text-muted); max-width: 56ch; margin: 24px auto 0; }
-	.hero-cta { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; justify-content: center; }
-	.btn-lg { font-size: 15.5px; padding: 13px 22px; border-radius: var(--r); }
-	.hero .osline { margin-top: 22px; font-family: var(--font-mono); font-size: 12.5px; color: var(--text-faint); }
+<span class="c">{$t('net.sh.app')}</span>
+<span class="p">$</span> pulsar --relay</pre>
+				<a class="btn btn-g" href="/self-host" style="align-self:flex-start">{$t('net.sh.guide')}</a>
+			</div>
+		</div>
+	</div>
+</section>
 
-	/* ---- hero product shot ---- */
-	.shot-stage { position: relative; margin-top: 64px; width: 100%; }
-	.shot-stage::after { content: ""; position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%);
-		width: min(1120px, 100%); height: 55%; pointer-events: none;
-		background: linear-gradient(180deg, transparent, var(--bg) 92%); }
+<section class="sec" id="compare" aria-labelledby="c-h">
+	<div class="wrap">
+		<div class="sec-h">
+			<div style="display:flex;flex-direction:column;gap:16px"><span class="idx">{$t('cmp.idx')}</span><h2 id="c-h">{$t('cmp.title')}</h2></div>
+			<p>{$t('cmp.p')}</p>
+		</div>
+		<CompareTable rows={HOME_ROWS} />
+		<div style="display:flex;justify-content:flex-end;margin-top:16px"><a class="btn btn-g" href="/compare">{$t('cmp.full')}</a></div>
+	</div>
+</section>
 
-	/* floating chips on the shot */
-	.shot-wrap { position: relative; width: min(960px, 100%); margin: 0 auto; }
-	.chip-float { position: absolute; z-index: 2; display: flex; align-items: center; gap: 8px; background: var(--surface);
-		border: 1px solid var(--border); border-radius: var(--r-sm); box-shadow: var(--shadow); padding: 9px 13px;
-		font-size: 12.5px; font-weight: 600; }
-	.chip-float :global(.d) { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-	.cf1 { top: 22px; right: -14px; } .cf2 { bottom: 84px; left: -18px; }
-	.chip-float :global(.mono) { font-family: var(--font-mono); font-weight: 500; font-size: 11.5px; color: var(--text-muted); }
+<section class="sec" aria-labelledby="f-h">
+	<div class="wrap">
+		<div class="sec-h">
+			<div style="display:flex;flex-direction:column;gap:16px"><span class="idx">{$t('faq.idx')}</span><h2 id="f-h">{$t('faq.title')}</h2></div>
+			<p>{$t('faq.p')}</p>
+		</div>
+		<div class="faq">
+			{#each FAQ as [q, a, open] (q)}
+				<details {open}><summary>{$t(q)}<span class="pm" aria-hidden="true"></span></summary><p>{$t(a)}</p></details>
+			{/each}
+		</div>
+		<a class="btn btn-g" href="/faq" style="margin-top:28px">{$t('faq.all')}</a>
+	</div>
+</section>
 
-	/* ============ LOGO STRIP / TRUST ============ */
-	/* position:relative lifts the strip above the hero's absolutely-positioned
-	   fade overlay (.shot-stage::after), which otherwise paints over the 1px
-	   top border */
-	.strip { position: relative; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
-	.strip .wrap { display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: wrap; }
-	.strip .cell { flex: 1; min-width: 200px; text-align: center; padding: 26px 18px; border-left: 1px solid var(--border); }
-	.strip .cell:first-child { border-left: none; }
-	.strip .v { font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
-	.strip .v :global(em) { font-style: normal; color: var(--accent); }
-	.strip .k { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
-
-	/* ============ SECTIONS ============ */
-	section.s { padding: 100px 0; }
-	.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
-	.s-title { font-size: clamp(28px, 3.4vw, 38px); letter-spacing: -0.03em; margin-top: 14px; }
-
-	/* use-case split rows */
-	.uc { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
-	.uc + .uc { margin-top: 96px; }
-	.uc .txt h3 { font-size: 26px; letter-spacing: -0.025em; }
-	.uc .txt > p { font-size: 15.5px; line-height: 1.65; color: var(--text-muted); margin: 14px 0 20px; }
-	.uc .ticks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-	.uc .ticks li { display: flex; align-items: center; gap: 11px; font-size: 14.5px; }
-	.uc .ticks :global(.ck) { width: 19px; height: 19px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
-	.uc.game .ticks :global(.ck) { background: var(--cyan-soft); color: var(--cyan); }
-	.uc.remote .ticks :global(.ck) { background: var(--accent-soft); color: var(--accent); }
-
-	/* mini visual: game session */
-	.vis { border-radius: var(--r-lg); border: 1px solid var(--border); box-shadow: var(--shadow-lg); overflow: hidden; }
-	.vis-game { position: relative; aspect-ratio: 16/10.5; background: radial-gradient(120% 130% at 28% 18%, oklch(0.34 0.09 280), oklch(0.17 0.05 270) 72%); }
-
-	/* mini visual: remote desktop */
-	.vis-remote { position: relative; aspect-ratio: 16/10.5; background: radial-gradient(130% 120% at 70% 0%, oklch(0.44 0.07 250), oklch(0.27 0.04 255) 72%); }
-
-	/* ============ FEATURES ============ */
-	.features { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-	.features .head { text-align: center; display: flex; flex-direction: column; align-items: center; margin-bottom: 52px; }
-	.fgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-	.f { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 24px; background: var(--bg); transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
-	.f:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-	.f .ic { width: 38px; height: 38px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin-bottom: 16px; }
-	.f h4 { font-size: 16.5px; letter-spacing: -0.01em; }
-	.f p { font-size: 13.5px; line-height: 1.6; color: var(--text-muted); margin-top: 8px; }
-
-	/* ============ HOW ============ */
-	.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 52px; }
-	.hstep { position: relative; padding-top: 16px; }
-	.hstep .n { font-family: var(--font-mono); font-size: 13px; color: var(--accent); border: 1px solid var(--accent-soft-2);
-		width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 16px; background: var(--surface); }
-	.hstep h4 { font-size: 17.5px; }
-	.hstep p { font-size: 14px; color: var(--text-muted); margin-top: 8px; line-height: 1.6; }
-	.hstep::after { content: ""; position: absolute; top: 32px; left: 46px; right: -8px; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
-	.hstep:last-child::after { display: none; }
-
-	/* ============ CTA ============ */
-	.cta { padding: 0 28px 100px; }
-	.cta-inner { max-width: 1120px; margin: 0 auto; position: relative; overflow: hidden; text-align: center;
-		background: oklch(0.21 0.02 268); border-radius: var(--r-xl); padding: 72px 40px; color: #fff; box-shadow: var(--shadow-lg); }
-	.cta-inner::before { content: ""; position: absolute; inset: 0;
-		background: radial-gradient(640px 300px at 50% -20%, oklch(0.555 0.205 272 / 0.5), transparent 65%); }
-	.cta-inner > * { position: relative; }
-	.cta-inner .rings { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 0; height: 0; }
-	.cta-inner .rings span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 1px solid oklch(1 0 0 / 0.07); border-radius: 50%; }
-	.cta-inner h2 { font-size: clamp(28px, 3.8vw, 42px); letter-spacing: -0.03em; }
-	.cta-inner p { font-size: 16px; opacity: 0.85; margin-top: 12px; }
-	.cta-row { display: flex; gap: 12px; justify-content: center; margin-top: 32px; flex-wrap: wrap; }
-	.cta-row .btn-ghost { background: oklch(1 0 0 / 0.1); border-color: oklch(1 0 0 / 0.22); color: #fff; }
-	.cta-row .btn-ghost:hover { background: oklch(1 0 0 / 0.18); }
-
-	@media (max-width: 920px) {
-		.uc { grid-template-columns: 1fr; gap: 36px; }
-		.uc.game .vis { order: -1; }
-		.fgrid { grid-template-columns: 1fr 1fr; }
-		.how { grid-template-columns: 1fr; }
-		.hstep::after { display: none; }
-		.cf1, .cf2 { display: none; }
-	}
-	@media (max-width: 560px) {
-		.fgrid { grid-template-columns: 1fr; }
-		/* stacked strip cells: the vertical divider becomes a horizontal one */
-		.strip .cell { border-left: none; border-top: 1px solid var(--border); }
-		.strip .cell:first-child { border-top: none; }
-		/* CTA card: the wide download button (white-space: nowrap) breaks out of
-		   the card — let button labels wrap and stack the row */
-		.cta { padding: 0 16px 72px; }
-		.cta-inner { padding: 56px 20px; }
-		.cta-row { flex-direction: column; align-items: center; }
-		.cta-row :global(.btn) { white-space: normal; text-align: center; justify-content: center; max-width: 100%; }
-	}
-
-	/* ---- dark-mode adjustments for page glue ---- */
-	:global([data-theme="dark"]) .pill { color: oklch(0.83 0.08 275); }
-	:global([data-theme="dark"]) .strip .v :global(em) { color: oklch(0.72 0.16 275); }
-	:global([data-theme="dark"]) .eyebrow { color: oklch(0.74 0.14 275); }
-	:global([data-theme="dark"]) .f .ic { color: oklch(0.78 0.12 275); }
-	:global([data-theme="dark"]) .uc.remote .ticks :global(.ck) { color: oklch(0.78 0.12 275); }
-	:global([data-theme="dark"]) .hstep .n { color: oklch(0.78 0.12 275); }
-</style>
+<section class="sec" id="download" aria-labelledby="d-h" style="border-bottom:0">
+	<div class="wrap">
+		<div class="dl">
+			<svg
+				viewBox="0 0 600 600"
+				fill="none"
+				aria-hidden="true"
+				style="position:absolute;left:-220px;bottom:-300px;width:600px;pointer-events:none"
+				><circle cx="300" cy="300" r="290" style="stroke:var(--accent)" opacity=".1" /><circle
+					cx="300"
+					cy="300"
+					r="200"
+					style="stroke:var(--accent)"
+					opacity=".14"
+				/><circle cx="300" cy="300" r="110" style="stroke:var(--cyan)" opacity=".2" /></svg
+			>
+			<div style="display:flex;flex-direction:column;gap:20px;position:relative">
+				<span class="idx">{$t('dl.idx')}</span>
+				{#if dl}
+					<h2 id="d-h">{$t('dl.get', { os: osName })}</h2>
+					<p style="color:var(--text-muted);font-size:17px">{$t('dl.detected', { os: osName })}</p>
+					<div class="cta-row">
+						<a class="btn btn-p btn-lg" href={dl.primary.href}>{$t('nav.download')} · {dl.primary.label} {dl.primary.sub}</a>
+						{#if dl.alt}<a class="btn btn-g btn-lg" href={dl.alt.href}>{dl.alt.label}</a>{/if}
+					</div>
+				{:else}
+					<h2 id="d-h">{$t('dl.page.title')}</h2>
+					<p style="color:var(--text-muted);font-size:17px">{$t('dl.ios.sub')}</p>
+					<div class="cta-row"><a class="btn btn-p btn-lg" href="/download">{$t('dl.every')}</a></div>
+				{/if}
+				{#if data.latest.desktop.version}
+					<span class="mono" style="font-size:13px;color:var(--text-faint)">{$t('dl.version', { v: data.latest.desktop.version })}</span>
+				{/if}
+				<p style="font-size:14px;color:var(--text-faint);max-width:460px">{$t('dl.unsigned')}</p>
+			</div>
+			<div class="dl-side">
+				{#if data.os !== 'windows'}<a class="dl-row" href="/download#windows">Windows<small>x64 · ARM64</small></a>{/if}
+				{#if data.os !== 'macos'}<a class="dl-row" href="/download#macos">macOS<small>Apple Silicon · Intel</small></a>{/if}
+				{#if data.os !== 'linux'}<a class="dl-row" href="/download#linux">Linux<small>.AppImage .deb .rpm</small></a>{/if}
+				{#if data.os !== 'android'}<a class="dl-row" href="/download#android">Android<small>{$t('plat.android.b')} · {$t('plat.android.s')}</small></a>{/if}
+				<a class="dl-row" href="/download#ps5">PS5<small>{$t('plat.ps5.s')}</small></a>
+				<a href="/download" style="font-size:14px;color:var(--accent-ink);font-weight:600;margin-top:6px">{$t('dl.every')} →</a>
+			</div>
+		</div>
+	</div>
+</section>

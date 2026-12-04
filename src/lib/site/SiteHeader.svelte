@@ -1,71 +1,136 @@
 <script lang="ts">
-	import PulsarMark from '#lib/ds/PulsarMark.svelte';
+	import { page } from '$app/state';
+	import Mark from './Mark.svelte';
+	import Ico from './Ico.svelte';
+	import { GH_ORG } from './links';
 	import { LANGS, lang, setLang, t, type Lang } from '#lib/i18n/index.js';
-	import { toggleTheme } from '#lib/theme.js';
+	import { theme, toggleTheme } from '#lib/theme.js';
+	import type { MessageKey } from '#lib/i18n/index.js';
 
-	let open = $state(false);
+	const NAV: { href: string; key: MessageKey }[] = [
+		{ href: '/features', key: 'nav.features' },
+		{ href: '/security', key: 'nav.security' },
+		{ href: '/self-host', key: 'nav.selfhost' },
+		{ href: '/compare', key: 'nav.compare' },
+		{ href: '/docs', key: 'nav.docs' }
+	];
 
-	function toggleMenu(e: MouseEvent): void {
-		e.stopPropagation();
-		open = !open;
-	}
+	let langOpen = $state(false);
+	let menuOpen = $state(false);
 
-	function pick(code: Lang): void {
+	const path = $derived(page.url.pathname);
+	const isOn = (href: string): boolean => path === href || path.startsWith(href + '/');
+	const current = $derived(LANGS.find((l) => l.code === $lang) ?? LANGS[0]);
+
+	function pick(e: MouseEvent, code: Lang): void {
+		e.preventDefault();
 		setLang(code);
-		open = false;
+		langOpen = false;
+		// Docs pages live under /docs/<lang>/ — follow the language there.
+		const m = path.match(/^\/docs\/(en|tr|kk|ru)(\/.*)?$/);
+		if (m) location.assign(`/docs/${code}${m[2] ?? ''}`);
 	}
+
+	$effect(() => {
+		void path;
+		menuOpen = false;
+		langOpen = false;
+	});
 </script>
 
-<svelte:document onclick={() => (open = false)} />
+<svelte:document
+	onclick={() => (langOpen = false)}
+	onkeydown={(e) => {
+		if (e.key === 'Escape') {
+			langOpen = false;
+			menuOpen = false;
+		}
+	}}
+/>
 
-<header class="site">
+<a class="skip" href="#content">{$t('nav.skip')}</a>
+<header class="hdr">
 	<div class="wrap">
-		<nav class="nav">
-			<a class="brand" href="/"><PulsarMark size={28} /><span class="nm">Pulsar</span></a>
-			<div class="nav-links">
-				<a href="/#gaming">Gaming</a>
-				<a href="/#remote">{@html $t('nav.remote')}</a>
-				<a href="/#features">{@html $t('nav.features')}</a>
-				<a href="/#how">{@html $t('nav.how')}</a>
-			</div>
-			<div class="nav-right">
-				<div class="lang-dd" class:open>
-					<button
-						type="button"
-						class="lang-btn"
-						aria-haspopup="listbox"
-						aria-expanded={open}
-						aria-label="Dil / Language"
-						onclick={toggleMenu}
-					>
-						<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2a15.3 15.3 0 010 20 15.3 15.3 0 010-20z"></path></svg>
-						<span>{$lang.toUpperCase()}</span>
-						<svg class="chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
-					</button>
-					<div class="lang-menu" role="listbox">
-						{#each LANGS as { code, label } (code)}
-							<button
-								type="button"
-								class:on={$lang === code}
-								role="option"
-								aria-selected={$lang === code}
-								onclick={() => pick(code)}
+		<a href="/" class="brand" aria-label={$t('nav.home')}>
+			<Mark />
+			Pulsar
+			<span class="chip warn" style="padding:4px 7px;font-size:11px">{$t('nav.alpha')}</span>
+		</a>
+		<nav class="nav" aria-label={$t('nav.main')}>
+			{#each NAV as n (n.href)}
+				<a href={n.href} class:on={isOn(n.href)} aria-current={isOn(n.href) ? 'page' : undefined}>{$t(n.key)}</a>
+			{/each}
+		</nav>
+		<div class="hdr-r">
+			<a class="ib hide-s" href={GH_ORG} aria-label={$t('nav.github')}><Ico name="github" /></a>
+			<div style="position:relative">
+				<button
+					type="button"
+					class="lang"
+					aria-label="{$t('nav.language')}: {current.name}"
+					aria-haspopup="menu"
+					aria-expanded={langOpen}
+					onclick={(e) => {
+						e.stopPropagation();
+						langOpen = !langOpen;
+					}}
+				>
+					<Ico name="globe" size={15} />{current.code.toUpperCase()}
+					<Ico name="chev" size={12} width={2} />
+				</button>
+				{#if langOpen}
+					<div class="langm" role="menu" aria-label={$t('nav.language')}>
+						{#each LANGS as l (l.code)}
+							<a
+								href="?lang={l.code}"
+								role="menuitemradio"
+								aria-checked={l.code === $lang}
+								class:on={l.code === $lang}
+								lang={l.code}
+								onclick={(e) => pick(e, l.code)}>{l.name}<small>{l.code.toUpperCase()}</small></a
 							>
-								<span><span class="code">{code.toUpperCase()}</span>{label}</span>
-							</button>
 						{/each}
 					</div>
-				</div>
-				<button type="button" class="theme-tgl" aria-label="Koyu / açık tema" onclick={toggleTheme}>
-					<svg class="ic-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"></path></svg>
-					<svg class="ic-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
-				</button>
-				<a class="gh" href="https://github.com/PulsarDesk">
-					<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 015 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0012 2z"/></svg>
-					GitHub
-				</a>
-				<a class="btn btn-primary" href="/download" style="padding: 9px 16px; font-size: 14px;">{@html $t('nav.download')}</a>
+				{/if}
 			</div>
-		</nav>
+			<button
+				type="button"
+				class="ib hide-s"
+				aria-label={$theme === 'dark' ? $t('nav.themeLight') : $t('nav.themeDark')}
+				onclick={toggleTheme}
+			>
+				<Ico name={$theme === 'dark' ? 'sun' : 'moon'} size={17} />
+			</button>
+			<a class="btn btn-p hide-s" href="/download" style="min-height:40px;padding:0 16px">{$t('nav.download')}</a>
+			<button
+				type="button"
+				class="ib menu"
+				aria-label={menuOpen ? $t('nav.menuClose') : $t('nav.menuOpen')}
+				aria-expanded={menuOpen}
+				aria-controls="mnav"
+				onclick={() => (menuOpen = !menuOpen)}
+			>
+				<Ico name={menuOpen ? 'close' : 'menu'} width={2} />
+			</button>
+		</div>
 	</div>
+	<nav id="mnav" class="mnav" class:open={menuOpen} aria-label={$t('nav.main')}>
+		<div class="wrap">
+			{#each NAV as n (n.href)}
+				<a href={n.href} class:on={isOn(n.href)}>{$t(n.key)}</a>
+			{/each}
+			<a href="/download" class:on={isOn('/download')}>{$t('nav.download')}</a>
+			<div class="row">
+				<a class="ib" href={GH_ORG} aria-label={$t('nav.github')}><Ico name="github" /></a>
+				<button
+					type="button"
+					class="ib"
+					aria-label={$theme === 'dark' ? $t('nav.themeLight') : $t('nav.themeDark')}
+					onclick={toggleTheme}
+				>
+					<Ico name={$theme === 'dark' ? 'sun' : 'moon'} size={17} />
+				</button>
+			</div>
+		</div>
+	</nav>
 </header>
