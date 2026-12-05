@@ -59,7 +59,7 @@
 	const cap = $derived.by(() => {
 		const k = relay?.sessionCapKbps ?? 0;
 		if (!k) return null;
-		const rate = k >= 1000 ? `${fmt1(k / 1000)} Mbit/s` : `${k} kbit/s`;
+		const rate = k >= 1000 ? `${k % 1000 === 0 ? k / 1000 : fmt1(k / 1000)} Mbit/s` : `${k} kbit/s`;
 		const b = relay?.sessionCapBytes ?? 0;
 		return b ? $t('st.capBoth', { rate, data: bytes(b).join(' ') }) : $t('st.capRate', { rate });
 	});
