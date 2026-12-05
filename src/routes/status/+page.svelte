@@ -55,6 +55,14 @@
 		if (s >= 3600) return [String(Math.floor(s / 3600)), $t('st.hours')];
 		return [String(Math.floor(s / 60)), $t('st.minutes')];
 	});
+	const num = (v: number | undefined | null) => (typeof v === 'number' ? v.toLocaleString($lang) : '—');
+	const cap = $derived.by(() => {
+		const k = relay?.sessionCapKbps ?? 0;
+		if (!k) return null;
+		const rate = k >= 1000 ? `${fmt1(k / 1000)} Mbit/s` : `${k} kbit/s`;
+		const b = relay?.sessionCapBytes ?? 0;
+		return b ? $t('st.capBoth', { rate, data: bytes(b).join(' ') }) : $t('st.capRate', { rate });
+	});
 	const fmt1 = (v: number) => (v >= 100 ? Math.round(v).toString() : v.toFixed(1));
 
 	const svcs = $derived([
@@ -217,6 +225,35 @@
 			>
 		</div>
 	</div>
+
+	<div class="metrics" data-testid="usage">
+		<div class="metric">
+			<span class="k">{$t('st.devToday')}</span><span class="v">{num(relay?.uniqueDevicesToday)}</span><span style="font-size:13.5px;color:var(--text-muted)"
+				>{$t('st.devP')}</span
+			>
+		</div>
+		<div class="metric">
+			<span class="k">{$t('st.devMonth')}</span><span class="v">{num(relay?.uniqueDevicesThisMonth)}</span><span style="font-size:13.5px;color:var(--text-muted)"
+				>{monthName}</span
+			>
+		</div>
+		<div class="metric">
+			<span class="k">{$t('st.connToday')}</span><span class="v">{num(relay?.connectionsToday)}</span><span style="font-size:13.5px;color:var(--text-muted)"
+				>{$t('st.connP')}</span
+			>
+		</div>
+		<div class="metric">
+			<span class="k">{$t('st.connMonth')}</span><span class="v">{num(relay?.connectionsThisMonth)}</span><span style="font-size:13.5px;color:var(--text-muted)"
+				>{monthName}</span
+			>
+		</div>
+	</div>
+
+	{#if cap}
+		<div class="calm" data-testid="relay-cap">
+			<Ico name="info" style="flex:none;color:var(--accent-ink)" /><span>{cap} {$t('st.capWhy')}</span>
+		</div>
+	{/if}
 
 	<p style="font-size:14.5px;color:var(--text-muted);max-width:760px">
 		{$t('st.footP')} <a class="lnk" href="/self-host">{$t('st.runOwn')}</a>

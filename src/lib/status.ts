@@ -18,6 +18,14 @@ export interface StatusData {
 		bandwidth: { t: number; in: number; out: number }[];
 		relayedToday: number;
 		relayedThisMonth: number;
+		/* Newer API fields; absent on an older API. */
+		devicesOnline?: number | null;
+		sessionCapKbps?: number | null;
+		sessionCapBytes?: number | null;
+		connectionsToday?: number;
+		connectionsThisMonth?: number;
+		uniqueDevicesToday?: number;
+		uniqueDevicesThisMonth?: number;
 		days: DayUp[];
 	};
 	api: { online: boolean; version: string | null; uptimeSeconds: number; days: DayUp[] };
